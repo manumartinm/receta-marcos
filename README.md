@@ -1,36 +1,82 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Escandallo Recetas (Next.js + OpenAI)
 
-## Getting Started
+Aplicacion para automatizar el flujo de escandallo:
 
-First, run the development server:
+1. Subes imagenes manuscritas con ingredientes (batch).
+2. OCR con OpenAI Vision para extraer receta + ingredientes.
+3. Generacion de receta estructurada (estilo ficha tecnica).
+4. Generacion de PDF final (estilo paso_4) con foto del plato.
+5. Descarga individual o lote ZIP.
+
+## Stack
+
+- Next.js 16 (App Router) + TypeScript
+- Tailwind + shadcn/ui
+- OpenAI API (`gpt-4o`)
+- `@react-pdf/renderer` para PDF
+- `react-dropzone` para subida en lote
+- `jszip` para descarga batch
+
+## Flujo UI
+
+- Paso 1: Subida de imagenes
+  - Zona A: recetas manuscritas (OCR)
+  - Zona B: fotos del plato final (se insertan en PDF)
+- Paso 2: Revision OCR
+  - Editar nombre receta e ingredientes
+  - Asignar foto del plato a cada receta
+- Paso 3: Generacion y descarga
+  - Generar receta estructurada
+  - Descargar PDF individual o ZIP
+
+## Variables de entorno
+
+Crea `.env.local`:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+OPENAI_API_KEY=tu_api_key
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Tambien tienes `.env.example` como referencia.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Desarrollo local
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm install
+npm run dev
+```
 
-## Learn More
+Abre [http://localhost:3000](http://localhost:3000).
 
-To learn more about Next.js, take a look at the following resources:
+## Endpoints
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `POST /api/ocr`
+  - Input: `{ images: [{ id, name, dataUrl }] }`
+  - Output: recetas detectadas con ingredientes
+- `POST /api/generate-recipe`
+  - Input: `{ recipeName, ingredientes }`
+  - Output: receta completa estructurada
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Despliegue en Vercel
 
-## Deploy on Vercel
+Si este repo contiene mas carpetas, configura en Vercel:
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- **Root Directory**: `escandallo-app`
+- **Framework Preset**: Next.js
+- **Build Command**: `npm run build` (default)
+- **Install Command**: `npm install` (default)
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Y en Variables de entorno del proyecto:
+
+- `OPENAI_API_KEY`
+
+Luego deploy normal en Vercel.
+
+## Verificacion realizada
+
+```bash
+npm run lint
+npm run build
+```
+
+Ambos comandos pasan correctamente.
